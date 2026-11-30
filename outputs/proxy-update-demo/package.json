@@ -7,6 +7,7 @@
   "scripts": {
     "validate": "node src/release.mjs validate",
     "build": "node src/release.mjs build",
+    "build:original": "node src/release.mjs build-original",
     "preview": "node src/serve.mjs preview",
     "publish": "node src/release.mjs publish",
     "start": "node src/serve.mjs published",

@@ -2,6 +2,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { defaultReleaseRoot, getActiveRelease, publicFiles, releaseFile } from './release.mjs';
+import { originalAssetType } from './original.mjs';
 
 const routes = new Map();
 for (const resource of publicFiles) {
@@ -40,7 +41,9 @@ export function createServer({ root = defaultReleaseRoot, mode = 'published' } =
       reply(res, 400, 'URLの形式が正しくありません。');
       return;
     }
-    const resource = routes.get(pathname);
+    const asset = pathname.slice(1);
+    const assetType = originalAssetType(asset);
+    const resource = routes.get(pathname) ?? (assetType ? { file: asset, contentType: assetType } : undefined);
     if (!resource) {
       reply(res, 404, 'ページが見つかりません。');
       return;
@@ -53,11 +56,15 @@ export function createServer({ root = defaultReleaseRoot, mode = 'published' } =
         ...commonHeaders,
         'Content-Type': resource.contentType,
         'Content-Length': body.length,
-        'Content-Security-Policy': "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+        'Content-Security-Policy': "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
         'X-Demo-Release': id,
       });
       res.end(req.method === 'HEAD' ? undefined : body);
-    } catch {
+    } catch (error) {
+      if (assetType && error.code === 'ENOENT') {
+        reply(res, 404, 'この版には指定された素材がありません。');
+        return;
+      }
       const message = mode === 'preview'
         ? '確認用の版を取得できません。npm run build で生成してください。'
         : '反映済みの版を取得できません。ビルド後に npm run publish を実行してください。';

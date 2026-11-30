@@ -1,9 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadData } from './data.mjs';
 import { pages, renderPage } from './pages.mjs';
+import { loadOriginalSite, originalAssetType } from './original.mjs';
 
 export const appDirectory = new URL('../', import.meta.url);
 export const defaultReleaseRoot = fileURLToPath(new URL('.demo/', appDirectory));
@@ -43,7 +44,18 @@ async function writePointer(root, name, id) {
 
 async function checkRelease(root, id) {
   assertReleaseId(id);
-  const entries = await Promise.all(publicFiles.map(async ({ file }) =>
+  const files = publicFiles.map(({ file }) => file);
+  try {
+    const assets = await readdir(releaseFile(root, id, 'assets/source'));
+    for (const name of assets.sort()) {
+      const file = 'assets/source/' + name;
+      if (!originalAssetType(file)) throw new Error('公開用素材のファイル名が不正です。');
+      files.push(file);
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  const entries = await Promise.all(files.map(async file =>
     [file, await readFile(releaseFile(root, id, file))]));
   if (releaseHash(entries) !== id) throw new Error('公開用ファイルの内容がビルド時と一致しません。');
 }
@@ -51,12 +63,9 @@ async function checkRelease(root, id) {
 export async function buildRelease({
   root = defaultReleaseRoot,
   dataDirectory = new URL('data/', appDirectory),
+  original,
 } = {}) {
-  const { events, results } = await loadData(dataDirectory);
-  const files = new Map(routes.map(({ page, file }) => [file, renderPage(page, events, results)]));
-  const css = await readFile(new URL('styles/site.css', appDirectory), 'utf8');
-  // Git can change line endings during Windows checkouts. Keep identical builds reproducible.
-  files.set(stylesheet.file, css.replace(/\r\n/g, '\n'));
+  const files = original ? await loadOriginalSite(routes, original) : await loadSampleSite(dataDirectory);
   const id = releaseHash(files);
 
   const releaseDirectory = path.join(root, 'releases');
@@ -83,6 +92,15 @@ export async function buildRelease({
   return id;
 }
 
+async function loadSampleSite(dataDirectory) {
+  const { events, results } = await loadData(dataDirectory);
+  const files = new Map(routes.map(({ page, file }) => [file, renderPage(page, events, results)]));
+  const css = await readFile(new URL('styles/site.css', appDirectory), 'utf8');
+  // Git can change line endings during Windows checkouts. Keep identical builds reproducible.
+  files.set(stylesheet.file, css.replace(/\r\n/g, '\n'));
+  return files;
+}
+
 export async function publishRelease(root, id) {
   await checkRelease(root, id);
   await writePointer(root, 'published', id);
@@ -101,8 +119,11 @@ async function cli() {
     console.log('入力検査に合格しました。日程 ' + events.length + ' 件、結果 ' + results.length + ' 部門。');
     return;
   }
-  if (command === 'build') {
-    const builtId = await buildRelease();
+  if (command === 'build' || command === 'build-original') {
+    const original = command === 'build-original'
+      ? { updatesFile: new URL('.demo/original-updates.json', appDirectory) }
+      : undefined;
+    const builtId = await buildRelease({ original });
     console.log('確認用の版を生成しました。版ID ' + builtId);
     console.log('確認後の反映コマンド: npm run publish -- ' + builtId);
     return;
@@ -112,7 +133,7 @@ async function cli() {
     console.log('ローカルの反映済みサイトを版 ' + id + ' に切り替えました。');
     return;
   }
-  throw new Error('validate、build、publish のいずれかを指定してください。');
+  throw new Error('validate、build、build-original、publish のいずれかを指定してください。');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

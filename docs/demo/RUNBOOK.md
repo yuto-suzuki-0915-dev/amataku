@@ -15,7 +15,29 @@ npm start
 
 反映済みサイトは [localhost:4174](http://localhost:4174/)。起動したターミナルで Ctrl+C を押すと停止します。ポートが使われている場合は、そのターミナルで `$env:PORT = '4180'` を設定して起動できます。
 
-## 変更依頼を1件処理する
+## 尼崎市卓球協会の元試作を表示する
+
+同じワークスペースにある `尼崎市卓球協会_営業検討/outputs/site-prototype` の表示部品、CSS、本文、画像、PDFから生成します。別の場所に置いている場合は、その試作フォルダーの絶対パスを `$env:ORIGINAL_SITE_PATH` に設定します。
+
+```powershell
+npm run build:original
+if ($LASTEXITCODE -ne 0) { throw '元試作のビルドに失敗しました' }
+$releaseId = (Get-Content -LiteralPath '.demo\preview.txt' -Raw).Trim()
+npm run publish -- $releaseId
+```
+
+反映済みサイトを再読み込みすると元試作の画面になります。サーバーが停止している場合は `npm start` で起動します。このモードの再生成には元試作のフォルダーが必要です。素材を含む生成物とローカル更新データは `.demo/` に保存されます。
+
+既存大会の日付や会場を試しに変更する場合は、`.demo/original-updates.json` を作成します。`id` は元試作の `data/content.json` を確認し、`date` と `venue` は必要な項目だけ指定します。日付の変更は同じ年度内の単日開催に対応しています。
+
+```json
+[{ "id": "general-07", "date": "2026-12-13" }]
+```
+
+`npm run build:original` で確認用を生成し、確認後に版IDを指定して反映します。元の日程で再生成するには、更新ファイルを `[]` にします。初期版が保存されていれば、初期版IDを指定してすぐに表示を戻せます。
+
+
+## 架空データで変更依頼を1件処理する
 
 例として「冬季卓球大会を12月13日から12月20日に延期し、会場をサンプル中央体育館に変更する」という依頼を使います。
 

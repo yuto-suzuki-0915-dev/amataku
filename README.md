@@ -8,4 +8,4 @@ Webサイト制作と維持管理に関するドキュメントを管理する�
 | `docs/contracts/` | 契約書類の原案 |
 | `docs/demo/` | デモの要件・設計・検証記録 |
 
-代理更新デモ v1 は `outputs/proxy-update-demo/` にあります。日程・結果の更新、ローカル反映、復元の操作は [操作手順](docs/demo/RUNBOOK.md) を参照してください。実際に行った確認は [検証記録](docs/demo/VERIFICATION_REPORT.md) にまとめています。
+代理更新デモ v1 は `outputs/proxy-update-demo/` にあります。尼崎市卓球協会の元試作を引き継ぐ版と、架空データだけで起動できる版を用意しています。[操作手順](docs/demo/RUNBOOK.md) · [検証記録](docs/demo/VERIFICATION_REPORT.md)
