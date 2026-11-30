@@ -1,0 +1,52 @@
+[
+  {
+    "id": "spring-league",
+    "category": "general",
+    "name": "市民卓球リーグ",
+    "date": "2026-11-08",
+    "venue": "サンプル市民体育館",
+    "start": "09:00",
+    "end": "16:30",
+    "format": "団体戦"
+  },
+  {
+    "id": "winter-cup",
+    "category": "general",
+    "name": "冬季卓球大会",
+    "date": "2026-12-13",
+    "venue": "サンプル市民体育館",
+    "start": "09:30",
+    "end": "16:00",
+    "format": "ダブルス"
+  },
+  {
+    "id": "junior-meet",
+    "category": "junior",
+    "name": "中学校交流卓球大会",
+    "date": "2027-01-17",
+    "venue": "サンプル中央体育館",
+    "start": "09:00",
+    "end": "15:00",
+    "format": "シングルス"
+  },
+  {
+    "id": "high-school-meet",
+    "category": "senior",
+    "name": "高校卓球大会",
+    "date": "2027-01-24",
+    "venue": "サンプル中央体育館",
+    "start": "09:00",
+    "end": "16:00",
+    "format": "団体戦"
+  },
+  {
+    "id": "practice",
+    "category": "related",
+    "name": "卓球技術講習会",
+    "date": "2027-02-07",
+    "venue": "サンプル市民体育館",
+    "start": "13:00",
+    "end": "16:00",
+    "format": "講習会"
+  }
+]
