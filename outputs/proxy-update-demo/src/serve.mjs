@@ -61,7 +61,7 @@ export function createServer({ root = defaultReleaseRoot, mode = 'published' } =
       });
       res.end(req.method === 'HEAD' ? undefined : body);
     } catch (error) {
-      if (assetType && error.code === 'ENOENT') {
+      if ((assetType || resource.optional) && error.code === 'ENOENT') {
         reply(res, 404, 'この版には指定された素材がありません。');
         return;
       }

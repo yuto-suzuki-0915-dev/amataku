@@ -17,7 +17,7 @@ npm start
 
 ## 尼崎市卓球協会の元試作を表示する
 
-同じワークスペースにある `尼崎市卓球協会_営業検討/outputs/site-prototype` の表示部品、CSS、本文、画像、PDFから生成します。別の場所に置いている場合は、その試作フォルダーの絶対パスを `$env:ORIGINAL_SITE_PATH` に設定します。
+初回だけ `npm run import:original` を実行します。同じワークスペースにある `尼崎市卓球協会_営業検討/outputs/site-prototype` から、表示部品、CSS、本文、画面が使う画像とPDFを `.demo/original-source/` に取り込みます。元試作が別の場所にある場合は、取り込み時に試作フォルダーの絶対パスを `$env:ORIGINAL_SITE_PATH` に設定します。このPCでは取り込み済みです。
 
 ```powershell
 npm run build:original
@@ -26,9 +26,11 @@ $releaseId = (Get-Content -LiteralPath '.demo\preview.txt' -Raw).Trim()
 npm run publish -- $releaseId
 ```
 
-反映済みサイトを再読み込みすると元試作の画面になります。サーバーが停止している場合は `npm start` で起動します。このモードの再生成には元試作のフォルダーが必要です。素材を含む生成物とローカル更新データは `.demo/` に保存されます。
+サーバーが停止している場合は `npm start` で起動します。[反映済みサイト](http://localhost:4174/) を再読み込みすると、取り込んだ素材を使った画面を確認できます。再生成にはデモ側の `.demo/original-source/` を使います。取り込んだ素材、生成物、ローカル更新データはGitの管理外です。
 
-既存大会の日付や会場を試しに変更する場合は、`.demo/original-updates.json` を作成します。`id` は元試作の `data/content.json` を確認し、`date` と `venue` は必要な項目だけ指定します。日付の変更は同じ年度内の単日開催に対応しています。
+大会結果の索引や関連団体からはデモ内の掲載元案内に移動します。出典URLは文字で表示します。大会結果の収録範囲は結果表3部門34行と索引40件です。索引のみの項目には結果表の本文が未収録である旨を表示します。
+
+既存大会の日付や会場を試しに変更する場合は、`.demo/original-updates.json` を作成します。`id` は `.demo/original-source/data/content.json` を確認し、`date` と `venue` は必要な項目だけ指定します。日付の変更は同じ年度内の単日開催に対応しています。
 
 ```json
 [{ "id": "general-07", "date": "2026-12-13" }]
@@ -58,4 +60,4 @@ npm run publish -- $releaseId
 2. ZIPを別の場所に保管し、復元時は新しい空フォルダーに展開します。展開先の `outputs/proxy-update-demo` でビルドと反映を行います。
 3. 元のサイトを稼働させたまま確認する場合は `$env:PORT = '4180'` を設定して `npm start` を実行します。日程・結果と反映した版IDを照合します。
 
-今回の復元試験は同じPC内の別フォルダーで行いました。別機器・外部保管先、定期バックアップ、外部配信先の復元は別途検証します。
+ZIPからの復元試験は、架空データ版を同じPC内の別フォルダーに復元して行いました。卓球協会の素材を引き継ぐ版を復元するには、`.demo/original-source/` を復元先にコピーするか、そこで初回取り込みを行います。日程や会場の変更を含めて復元する場合は `.demo/original-updates.json` もコピーします。別機器・外部保管先、定期バックアップ、外部配信先の復元は別途検証します。

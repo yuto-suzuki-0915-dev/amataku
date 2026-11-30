@@ -1,10 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadData } from './data.mjs';
 import { pages, renderPage } from './pages.mjs';
-import { loadOriginalSite, originalAssetType } from './original.mjs';
+import { loadOriginalSite, originalAssetType, snapshotOriginalSource, sourcePage } from './original.mjs';
 
 export const appDirectory = new URL('../', import.meta.url);
 export const defaultReleaseRoot = fileURLToPath(new URL('.demo/', appDirectory));
@@ -14,7 +14,8 @@ const routes = pages.map(page => ({
   contentType: 'text/html; charset=utf-8',
 }));
 const stylesheet = { file: 'site.css', contentType: 'text/css; charset=utf-8' };
-export const publicFiles = [...routes, stylesheet];
+const references = { page: sourcePage, file: 'references/index.html', contentType: 'text/html; charset=utf-8', optional: true };
+export const publicFiles = [...routes, stylesheet, references];
 const releaseIdPattern = /^[a-f0-9]{16}$/;
 
 export function assertReleaseId(id) {
@@ -44,7 +45,13 @@ async function writePointer(root, name, id) {
 
 async function checkRelease(root, id) {
   assertReleaseId(id);
-  const files = publicFiles.map(({ file }) => file);
+  const files = [...routes.map(({ file }) => file), stylesheet.file];
+  try {
+    await access(releaseFile(root, id, references.file));
+    files.push(references.file);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
   try {
     const assets = await readdir(releaseFile(root, id, 'assets/source'));
     for (const name of assets.sort()) {
@@ -114,6 +121,11 @@ export async function getActiveRelease(root, mode) {
 
 async function cli() {
   const [command, id] = process.argv.slice(2);
+  if (command === 'import-original') {
+    const count = await snapshotOriginalSource(routes, defaultReleaseRoot);
+    console.log('元試作のソースと素材 ' + count + ' 件を .demo/original-source に取り込みました。');
+    return;
+  }
   if (command === 'validate') {
     const { events, results } = await loadData(new URL('data/', appDirectory));
     console.log('入力検査に合格しました。日程 ' + events.length + ' 件、結果 ' + results.length + ' 部門。');
@@ -121,7 +133,10 @@ async function cli() {
   }
   if (command === 'build' || command === 'build-original') {
     const original = command === 'build-original'
-      ? { updatesFile: new URL('.demo/original-updates.json', appDirectory) }
+      ? {
+          sourceDirectory: new URL('.demo/original-source/', appDirectory),
+          updatesFile: new URL('.demo/original-updates.json', appDirectory),
+        }
       : undefined;
     const builtId = await buildRelease({ original });
     console.log('確認用の版を生成しました。版ID ' + builtId);
@@ -133,7 +148,7 @@ async function cli() {
     console.log('ローカルの反映済みサイトを版 ' + id + ' に切り替えました。');
     return;
   }
-  throw new Error('validate、build、build-original、publish のいずれかを指定してください。');
+  throw new Error('validate、build、import-original、build-original、publish のいずれかを指定してください。');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
