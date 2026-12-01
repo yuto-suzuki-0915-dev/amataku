@@ -44,7 +44,7 @@ async function writePointer(root, name, id) {
   await rename(tempFile, path.join(root, name + '.txt'));
 }
 
-async function checkRelease(root, id) {
+export async function readRelease(root, id) {
   assertReleaseId(id);
   const files = [];
   for (const { file, optional } of publicFiles) {
@@ -71,6 +71,7 @@ async function checkRelease(root, id) {
   const entries = await Promise.all(files.map(async file =>
     [file, await readFile(releaseFile(root, id, file))]));
   if (releaseHash(entries) !== id) throw new Error('公開用ファイルの内容がビルド時と一致しません。');
+  return entries;
 }
 
 export async function buildRelease({
@@ -84,7 +85,7 @@ export async function buildRelease({
   const releaseDirectory = path.join(root, 'releases');
   await mkdir(releaseDirectory, { recursive: true });
   try {
-    await checkRelease(root, id);
+    await readRelease(root, id);
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     const staging = path.join(root, 'build-' + randomUUID());
@@ -98,7 +99,7 @@ export async function buildRelease({
     } catch (error) {
       // A simultaneous build of the same content can already have written this release.
       if (!['EEXIST', 'ENOTEMPTY', 'EPERM'].includes(error.code)) throw error;
-      await checkRelease(root, id);
+      await readRelease(root, id);
     }
   }
   await writePointer(root, 'preview', id);
@@ -115,7 +116,7 @@ async function loadSampleSite(dataDirectory) {
 }
 
 export async function publishRelease(root, id) {
-  await checkRelease(root, id);
+  await readRelease(root, id);
   await writePointer(root, 'published', id);
 }
 

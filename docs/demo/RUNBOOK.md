@@ -30,6 +30,40 @@ npm run preview
 
 [ホーム試作](http://localhost:4175/) と、別ターミナルで `npm start` を実行して表示する [復元版](http://localhost:4174/) を比較できます。日付を省略するとビルド時の日本時間の日付を使います。試作は確認用の版を切り替えるため、復元版への反映操作は不要です。別PCで協会素材を取り込んでいない場合は、先に次の節の初回取り込みを行います。
 
+## 実データ入りのVercel Previewをデプロイする
+
+GitHubの公開リポジトリにはコードと文書があります。VercelのGit連携が取得できるのはGitで管理しているファイルです。協会の実データ・写真・PDF入りの画面は、素材を取り込んだPCでビルドして、生成した配信ファイルをVercelへ送ります。
+
+1. PRをマージしてから、リポジトリのルートで以下を実行します。日付を省略すると、ビルド時の日本時間で直近の大会を選びます。
+
+   ```powershell
+   git switch main
+   if ($LASTEXITCODE -ne 0) { throw 'mainへの切り替えに失敗しました' }
+   git pull --ff-only
+   if ($LASTEXITCODE -ne 0) { throw 'マージ済みの変更を取得できませんでした' }
+   Set-Location -LiteralPath 'outputs/proxy-update-demo'
+   npm run build:design
+   if ($LASTEXITCODE -ne 0) { throw 'ホーム試作のビルドに失敗しました' }
+   $vercelPreviewPath = npm run --silent prepare:vercel | Select-Object -Last 1
+   if ($LASTEXITCODE -ne 0 -or -not $vercelPreviewPath) { throw '配信用ファイルの生成に失敗しました' }
+   Set-Location -LiteralPath $vercelPreviewPath
+   ```
+
+   `prepare:vercel` は確認用の版から、静的なHTML、CSS、画像、PDF、Vercelのルーティング設定を `.demo/vercel-preview/` の新しいフォルダーに出力します。既に確認した版を指定するときは `npm run prepare:vercel -- <版ID>` を使えます。
+
+2. Vercelの既存プロジェクト `amataku` で **Settings → Deployment Protection** を開き、PreviewがVercel Authenticationの対象になっていることを確認します。HobbyではStandard ProtectionでPreviewを保護できます。写真・選手名・申込資料を含むため、閲覧者の範囲は協会素材の利用条件に従います。[VercelのDeployment Protection](https://vercel.com/docs/deployment-protection)
+
+3. 手順1で移動したフォルダーから既存の `amataku` にリンクし、認証付きPreviewにデプロイします。CLIのログイン済み環境ではログインコマンドを省略できます。リンク時のプロジェクト表示を確認してください。
+
+   ```powershell
+   npx --yes vercel@latest login
+   npx --yes vercel@latest link --project amataku --scope yuto-suzuki-0915-dev
+   if ($LASTEXITCODE -ne 0) { throw 'Vercelへのリンクに失敗しました' }
+   npx --yes vercel@latest deploy --prebuilt --target=preview --scope yuto-suzuki-0915-dev
+   ```
+
+4. CLIが返した新しいPreview URLで、トップ、大会日程、大会結果、要項PDFを開きます。未認証のブラウザではVercelの認証画面に移動することも確認します。[Vercel CLIのデプロイ手順](https://vercel.com/docs/cli/deploy)
+
 ## 尼崎市卓球協会の元試作を表示する
 
 初回だけ `npm run import:original` を実行します。同じワークスペースにある `尼崎市卓球協会_営業検討/outputs/site-prototype` から、表示部品、CSS、本文、画面が使う画像とPDFを `.demo/original-source/` に取り込みます。元試作が別の場所にある場合は、取り込み時に試作フォルダーの絶対パスを `$env:ORIGINAL_SITE_PATH` に設定します。このPCでは取り込み済みです。
