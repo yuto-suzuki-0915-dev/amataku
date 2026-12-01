@@ -60,7 +60,7 @@ function labelAndLink(id, label, href, linkLabel) {
     '<a class="section-link" href="' + href + '">' + linkLabel + arrow + '</a></div>';
 }
 
-function upcomingEvents(data, asOf) {
+function upcomingEvents(data, asOf, eventPath) {
   const upcoming = data.events.filter(event => event.endDate >= asOf)
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
     .slice(0, visibleCount);
@@ -68,7 +68,7 @@ function upcomingEvents(data, asOf) {
     const category = data.categories.find(item => item.id === event.category);
     const date = event.startDate.slice(0, 4) + '年' + event.dateLabel +
       (event.startDate === event.endDate && event.weekday ? '（' + event.weekday + '）' : '');
-    return '<li><a class="event-card" href="/events#' + escape(encodeURIComponent(event.id)) + '">' +
+    return '<li><a class="event-card" href="' + escape(eventPath(event)) + '">' +
       '<div class="event-meta"><time datetime="' + escape(event.startDate) + '">' + escape(date) +
       '</time><span class="event-category">' + escape(category.label) + '</span></div>' +
       '<h3>' + escape(event.name) + '</h3><div class="event-venue"><span>' + escape(event.venue) +
@@ -80,7 +80,7 @@ function upcomingEvents(data, asOf) {
     '</div></section>';
 }
 
-function latestResults(data) {
+function latestResults(data, resultPath) {
   const groups = data.results.groups.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, visibleCount);
   // In the restored data the rows are competition divisions of the same tournament.
   // Share its heading only when both the recorded date and original title match.
@@ -92,7 +92,7 @@ function latestResults(data) {
     groups.every((group, index) => group.date === groups[0].date && titles[index] === titles[0]);
   const tournament = hasSharedTitle ? '<p class="result-tournament">' + escape(titles[0]) + '</p>' : '';
   const cards = groups.map(group =>
-    '<li><a class="result-card" href="/results#' + escape(encodeURIComponent(group.id)) + '">' +
+    '<li><a class="result-card" href="' + escape(resultPath(group.id)) + '">' +
     '<span>' + escape(hasSharedTitle ? group.division : group.name) + '</span>' + arrow + '</a></li>').join('');
   return '<section class="design-results" aria-labelledby="results-title"><div class="design-inner">' +
     labelAndLink('results-title', '最新の大会結果', '/results', '結果一覧を見る') + tournament +
@@ -121,8 +121,15 @@ function photoGallery(photos) {
     '</ul></details></div></div>';
 }
 
-export function renderHomeDesign(data, copy, routes, asOf) {
-  return header(data.association.name, routes, 'home') + '<div class="design-page">' +
-    '<main id="main" tabindex="-1">' + hero(data) + upcomingEvents(data, asOf) + latestResults(data) +
-    notices(data.notices.items) + photoGallery(data.assets) + '</main>' + footer(data, copy) + '</div>';
+export function renderDesignPage(data, copy, routes, activePage, content) {
+  return header(data.association.name, routes, activePage) + '<div class="design-page">' +
+    '<main id="main" tabindex="-1">' + content + '</main>' + footer(data, copy) + '</div>';
+}
+
+export function renderHomeDesign(data, copy, routes, asOf, {
+  eventPath = event => '/events#' + encodeURIComponent(event.id),
+  resultPath = id => '/results#' + encodeURIComponent(id),
+} = {}) {
+  return renderDesignPage(data, copy, routes, 'home', hero(data) + upcomingEvents(data, asOf, eventPath) +
+    latestResults(data, resultPath) + notices(data.notices.items) + photoGallery(data.assets));
 }

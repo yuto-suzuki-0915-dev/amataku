@@ -9,6 +9,7 @@
     "build": "node src/release.mjs build",
     "build:original": "node src/release.mjs build-original",
     "build:design": "node src/release.mjs build-design",
+    "build:pages": "node src/release.mjs build-pages",
     "prepare:vercel": "node src/vercel-preview.mjs",
     "import:original": "node src/release.mjs import-original",
     "preview": "node src/serve.mjs preview",

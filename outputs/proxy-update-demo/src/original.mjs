@@ -2,7 +2,9 @@ import { access, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { escapeHtml } from './pages.mjs';
-import { renderHomeDesign } from './home-design.mjs';
+import { renderDesignPage, renderHomeDesign } from './home-design.mjs';
+import { innerDesignPages } from './inner-design.mjs';
+import { nestedPageFiles } from './inner-routes.mjs';
 
 const defaultSource = new URL('../../../../尼崎市卓球協会_営業検討/outputs/site-prototype/', import.meta.url);
 export const sourcePage = { id: 'references', label: '掲載元・関連団体', path: '/references/' };
@@ -69,12 +71,13 @@ function applyUpdates(data, updates) {
   }
 }
 
-function pageDocument(page, name, content, stylesheet = '/site.css') {
+function pageDocument(page, name, content, stylesheet = '/site.css', extraStyle) {
   const title = page.id === 'home' ? name : page.label + ' - ' + name;
+  const links = [stylesheet, extraStyle].filter(Boolean).map(href => '<link rel="stylesheet" href="' + href + '">\n').join('');
   return '<!doctype html>\n<html lang="ja">\n<head>\n' +
     '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
     '<meta name="robots" content="noindex,nofollow">\n<meta name="color-scheme" content="light">\n' +
-    '<title>' + escapeHtml(title) + '</title>\n<link rel="stylesheet" href="' + stylesheet + '">\n' +
+    '<title>' + escapeHtml(title) + '</title>\n' + links +
     '</head>\n<body class="page-' + page.id + '">' +
     '<a class="skip-link" href="#main">本文へ移動</a><div id="app">' + content +
     '</div></body>\n</html>\n';
@@ -182,11 +185,11 @@ export async function snapshotOriginalSource(routes, root, source = sourceDirect
   }
 }
 
-export async function loadOriginalSite(routes, { sourceDirectory, updatesFile, homeDate }) {
+export async function loadOriginalSite(routes, { sourceDirectory, updatesFile, homeDate, innerPages = false }) {
   if (homeDate !== undefined && !parseDate(homeDate)) {
     throw new Error('ホーム試作の基準日は実在する YYYY-MM-DD の日付を指定してください。');
   }
-  const [data, copy, css, { renderPage, Header, Footer }] = await Promise.all([
+  const [data, copy, css, { renderPage, Header, Footer, registrationSections }] = await Promise.all([
     loadJson(new URL('data/content.json', sourceDirectory)),
     loadJson(new URL('data/source-text.json', sourceDirectory)),
     readFile(new URL('styles/site.css', sourceDirectory), 'utf8'),
@@ -202,31 +205,53 @@ export async function loadOriginalSite(routes, { sourceDirectory, updatesFile, h
   }
 
   const references = localizeSourceLinks(data);
+  const redesigned = innerPages ? innerDesignPages(data, copy, references, registrationSections, homeDate) : undefined;
   const files = new Map();
-  const assets = new Set();
+  function writeInner(file) {
+    const { page, content } = redesigned.output.get(file);
+    const body = renderDesignPage(data, copy, routes, page.id, content);
+    files.set(file, pageDocument(page, data.association.name, body, '/home-design.css', '/inner-design.css'));
+  }
   for (const { page, file } of routes) {
+    if (redesigned?.output.has(file)) {
+      writeInner(file);
+      continue;
+    }
     const isHomeDesign = homeDate !== undefined && page.id === 'home';
     const body = isHomeDesign
-      ? renderHomeDesign(data, copy, routes, homeDate)
+      ? renderHomeDesign(data, copy, routes, homeDate, redesigned)
       : renderPage(data, copy, page.id)
         .replace(/(<a href="\/references\/[^"]*") target="_blank" rel="noopener noreferrer"/g, '$1')
         .replace('>元サイト</a>', '>掲載元・関連団体</a>')
         .replaceAll('>元の大会結果</a>', '>この結果の掲載元</a>');
     files.set(file, pageDocument(page, data.association.name, body, isHomeDesign ? '/home-design.css' : undefined));
-    for (const match of body.matchAll(/\b(?:href|src)="\/(assets\/source\/[^"]+)"/g)) {
-      if (!originalAssetType(match[1])) throw new Error('元の試作に未対応の素材参照があります。');
-      assets.add(match[1]);
-    }
   }
 
-  const referencesBody = Header(data, 'about') + referencesContent(references) + Footer(data, copy);
   files.set('site.css', css.replace(/\r\n/g, '\n') + '\n.reference-url { overflow-wrap: anywhere; }\n');
-  files.set('references/index.html', pageDocument(sourcePage, data.association.name, referencesBody)
-    .replace(/(<a href="\/references\/[^"]*") target="_blank" rel="noopener noreferrer"/g, '$1')
-    .replace('>元サイト</a>', '>掲載元・関連団体</a>'));
+  if (redesigned) {
+    writeInner('references/index.html');
+  } else {
+    const referencesBody = Header(data, 'about') + referencesContent(references) + Footer(data, copy);
+    files.set('references/index.html', pageDocument(sourcePage, data.association.name, referencesBody)
+      .replace(/(<a href="\/references\/[^"]*") target="_blank" rel="noopener noreferrer"/g, '$1')
+      .replace('>元サイト</a>', '>掲載元・関連団体</a>'));
+  }
   if (homeDate !== undefined) {
     const designCss = await readFile(new URL('../styles/home-design.css', import.meta.url), 'utf8');
     files.set('home-design.css', designCss.replace(/\r\n/g, '\n'));
+  }
+  if (redesigned) {
+    const innerCss = await readFile(new URL('../styles/inner-design.css', import.meta.url), 'utf8');
+    files.set('inner-design.css', innerCss.replace(/\r\n/g, '\n'));
+    for (const file of nestedPageFiles(redesigned.output.keys())) writeInner(file);
+  }
+  const assets = new Set();
+  for (const [file, contents] of files) {
+    if (!file.endsWith('.html')) continue;
+    for (const match of contents.matchAll(/\b(?:href|src)="\/(assets\/source\/[^"]+)"/g)) {
+      if (!originalAssetType(match[1])) throw new Error('元の試作に未対応の素材参照があります。');
+      assets.add(match[1]);
+    }
   }
   for (const name of [...assets].sort()) {
     files.set(name, await readFile(new URL(name, sourceDirectory)));
