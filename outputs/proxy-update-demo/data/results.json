@@ -1,0 +1,10 @@
+[
+  {
+    "eventId": "spring-league",
+    "division": "一般の部",
+    "rows": [
+      { "rank": 1, "team": "サンプルチームA" },
+      { "rank": 2, "team": "サンプルチームB" }
+    ]
+  }
+]
