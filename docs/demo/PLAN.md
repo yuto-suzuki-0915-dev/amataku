@@ -17,3 +17,7 @@
 `DEMO_PLAN.md` と最新の `CODEX_DEMO_DESIGN_BRIEF.md` に基づき、D0の復元確認、D1の合意要件整理、D2の共通レイアウトとホーム試作を実施。[要件と差分](REQUIREMENTS.md)、[デザイン仕様](DESIGN.md)、[起動手順](RUNBOOK.md)、[検証記録](VERIFICATION_REPORT.md) に記録する。
 
 次の作業は本人のホームレビュー。D3の下層ページ・技術設計はホームのレビュー後、D4の共通UIとホームの正式実装は設計承認後、D5の下層実装とD6の統合検証はその後に進める。
+
+### Vercelでのレビュー用配信
+
+本人がPRをマージし、実データ入りのD2版を認証付きVercel Previewへ手動デプロイする。公開GitHubには配信準備のコードと手順を置く。次の作業は [起動・配信手順](RUNBOOK.md) に沿った本人のマージとデプロイ、およびPreviewの表示確認。

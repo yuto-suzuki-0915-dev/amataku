@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { appDirectory, buildRelease, getActiveRelease, publishRelease } from '../src/release.mjs';
 import { createServer } from '../src/serve.mjs';
+import { prepareVercelPreview } from '../src/vercel-preview.mjs';
 
 async function fixture(test) {
   const root = await mkdtemp(path.join(tmpdir(), 'proxy-update-test-'));
@@ -30,6 +31,12 @@ async function response(base, pathname) {
     text: await result.text(),
   };
 }
+
+test('Vercel Preview用の出力には協会のホーム試作を指定する', async t => {
+  const options = await fixture(t);
+  const id = await buildRelease(options);
+  await assert.rejects(prepareVercelPreview(options.root, id), /npm run build:design/);
+});
 
 test('日程・結果の変更を確認用だけに出し、版を選んで公開・切り戻しできる', async t => {
   const options = await fixture(t);

@@ -63,3 +63,10 @@
 | スマートフォンの続き |  | `home-mobile-results.jpg`（結果・フッター）、`home-mobile-menu.jpg`（開いたメニュー） |
 
 変更箇所は `docs/demo/` の要件、デザイン、計画、起動手順、この検証記録。デモ本体では `src/home-design.mjs` と `styles/home-design.css` を追加し、`package.json`、`src/original.mjs`、`src/release.mjs` に確認用ビルドを追加した。
+
+## Vercel Preview用ファイルの生成確認
+
+- 2026-12-01を基準日としたD2版 `53db646f429e9d98` から静的配信ファイル29件を生成。既存の確認版と全ファイルがバイト単位で一致した。
+- Build Output APIの設定に従い、トップ、下層5ページの末尾スラッシュ有無、CSS、要項PDFの13パスが出力済みファイルに対応することをローカルで確認した。
+- `npm test` は4件成功。架空データ版を指定した場合はVercel用出力を作らないことを確認した。
+- 出力先と取り込み元のデータはGitの管理外。Vercel上のルーティング、認証状態、実画面は、本人による手動デプロイの後に確認する。
