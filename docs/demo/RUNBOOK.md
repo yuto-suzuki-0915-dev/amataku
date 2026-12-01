@@ -4,8 +4,10 @@ PowerShellとNode.js 20以上を使用します。依存パッケージのイン
 
 ## 最初に表示する
 
+リポジトリのルートで次を実行します。
+
 ```powershell
-Set-Location -LiteralPath 'C:\Users\suzuy\営業素材\Webサイト制作・維持管理事業\outputs\proxy-update-demo'
+Set-Location -LiteralPath 'outputs/proxy-update-demo'
 npm run build
 if ($LASTEXITCODE -ne 0) { throw 'ビルドに失敗しました' }
 $releaseId = (Get-Content -LiteralPath '.demo\preview.txt' -Raw).Trim()
@@ -14,6 +16,19 @@ npm start
 ```
 
 反映済みサイトは [localhost:4174](http://localhost:4174/)。起動したターミナルで Ctrl+C を押すと停止します。ポートが使われている場合は、そのターミナルで `$env:PORT = '4180'` を設定して起動できます。
+
+## リニューアル用ホーム試作（D2）を比較する
+
+既存の協会素材を取り込んだPCで、リポジトリのルートから次を実行します。確認用サーバーが起動済みの場合はブラウザを再読み込みします。
+
+```powershell
+Set-Location -LiteralPath 'outputs/proxy-update-demo'
+npm run build:design -- 2026-12-01
+if ($LASTEXITCODE -ne 0) { throw 'ホーム試作のビルドに失敗しました' }
+npm run preview
+```
+
+[ホーム試作](http://localhost:4175/) と、別ターミナルで `npm start` を実行して表示する [復元版](http://localhost:4174/) を比較できます。日付を省略するとビルド時の日本時間の日付を使います。試作は確認用の版を切り替えるため、復元版への反映操作は不要です。別PCで協会素材を取り込んでいない場合は、先に次の節の初回取り込みを行います。
 
 ## 尼崎市卓球協会の元試作を表示する
 

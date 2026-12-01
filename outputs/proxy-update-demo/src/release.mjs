@@ -15,7 +15,8 @@ const routes = pages.map(page => ({
 }));
 const stylesheet = { file: 'site.css', contentType: 'text/css; charset=utf-8' };
 const references = { page: sourcePage, file: 'references/index.html', contentType: 'text/html; charset=utf-8', optional: true };
-export const publicFiles = [...routes, stylesheet, references];
+const homeDesign = { file: 'home-design.css', contentType: stylesheet.contentType, optional: true };
+export const publicFiles = [...routes, stylesheet, references, homeDesign];
 const releaseIdPattern = /^[a-f0-9]{16}$/;
 
 export function assertReleaseId(id) {
@@ -45,12 +46,17 @@ async function writePointer(root, name, id) {
 
 async function checkRelease(root, id) {
   assertReleaseId(id);
-  const files = [...routes.map(({ file }) => file), stylesheet.file];
-  try {
-    await access(releaseFile(root, id, references.file));
-    files.push(references.file);
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
+  const files = [];
+  for (const { file, optional } of publicFiles) {
+    if (optional) {
+      try {
+        await access(releaseFile(root, id, file));
+      } catch (error) {
+        if (error.code === 'ENOENT') continue;
+        throw error;
+      }
+    }
+    files.push(file);
   }
   try {
     const assets = await readdir(releaseFile(root, id, 'assets/source'));
@@ -131,16 +137,23 @@ async function cli() {
     console.log('入力検査に合格しました。日程 ' + events.length + ' 件、結果 ' + results.length + ' 部門。');
     return;
   }
-  if (command === 'build' || command === 'build-original') {
-    const original = command === 'build-original'
+  if (['build', 'build-original', 'build-design'].includes(command)) {
+    const original = command !== 'build'
       ? {
           sourceDirectory: new URL('.demo/original-source/', appDirectory),
           updatesFile: new URL('.demo/original-updates.json', appDirectory),
+          homeDate: command === 'build-design'
+            ? (id ?? new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10))
+            : undefined,
         }
       : undefined;
     const builtId = await buildRelease({ original });
     console.log('確認用の版を生成しました。版ID ' + builtId);
-    console.log('確認後の反映コマンド: npm run publish -- ' + builtId);
+    if (command === 'build-design') {
+      console.log('ホーム試作の基準日（日本時間） ' + original.homeDate + '。npm run preview で確認できます。');
+    } else {
+      console.log('確認後の反映コマンド: npm run publish -- ' + builtId);
+    }
     return;
   }
   if (command === 'publish') {
@@ -148,7 +161,7 @@ async function cli() {
     console.log('ローカルの反映済みサイトを版 ' + id + ' に切り替えました。');
     return;
   }
-  throw new Error('validate、build、import-original、build-original、publish のいずれかを指定してください。');
+  throw new Error('validate、build、import-original、build-original、build-design、publish のいずれかを指定してください。');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
