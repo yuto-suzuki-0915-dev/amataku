@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadData } from './data.mjs';
 import { pages, renderPage } from './pages.mjs';
 import { loadOriginalSite, originalAssetType, snapshotOriginalSource, sourcePage } from './original.mjs';
+import { nestedPageFiles } from './inner-routes.mjs';
 
 export const appDirectory = new URL('../', import.meta.url);
 export const defaultReleaseRoot = fileURLToPath(new URL('.demo/', appDirectory));
@@ -16,7 +17,8 @@ const routes = pages.map(page => ({
 const stylesheet = { file: 'site.css', contentType: 'text/css; charset=utf-8' };
 const references = { page: sourcePage, file: 'references/index.html', contentType: 'text/html; charset=utf-8', optional: true };
 const homeDesign = { file: 'home-design.css', contentType: stylesheet.contentType, optional: true };
-export const publicFiles = [...routes, stylesheet, references, homeDesign];
+const innerDesign = { file: 'inner-design.css', contentType: stylesheet.contentType, optional: true };
+export const publicFiles = [...routes, stylesheet, references, homeDesign, innerDesign];
 const releaseIdPattern = /^[a-f0-9]{16}$/;
 
 export function assertReleaseId(id) {
@@ -58,6 +60,8 @@ export async function readRelease(root, id) {
     }
     files.push(file);
   }
+  const releaseNames = await readdir(releaseFile(root, id, ''), { recursive: true });
+  files.push(...nestedPageFiles(releaseNames.map(name => name.split(path.sep).join('/'))));
   try {
     const assets = await readdir(releaseFile(root, id, 'assets/source'));
     for (const name of assets.sort()) {
@@ -138,20 +142,22 @@ async function cli() {
     console.log('入力検査に合格しました。日程 ' + events.length + ' 件、結果 ' + results.length + ' 部門。');
     return;
   }
-  if (['build', 'build-original', 'build-design'].includes(command)) {
+  if (['build', 'build-original', 'build-design', 'build-pages'].includes(command)) {
+    const designBuild = command === 'build-design' || command === 'build-pages';
     const original = command !== 'build'
       ? {
           sourceDirectory: new URL('.demo/original-source/', appDirectory),
           updatesFile: new URL('.demo/original-updates.json', appDirectory),
-          homeDate: command === 'build-design'
+          homeDate: designBuild
             ? (id ?? new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10))
             : undefined,
+          innerPages: command === 'build-pages',
         }
       : undefined;
     const builtId = await buildRelease({ original });
     console.log('確認用の版を生成しました。版ID ' + builtId);
-    if (command === 'build-design') {
-      console.log('ホーム試作の基準日（日本時間） ' + original.homeDate + '。npm run preview で確認できます。');
+    if (designBuild) {
+      console.log('試作の基準日（日本時間） ' + original.homeDate + '。npm run preview で確認できます。');
     } else {
       console.log('確認後の反映コマンド: npm run publish -- ' + builtId);
     }
@@ -162,7 +168,7 @@ async function cli() {
     console.log('ローカルの反映済みサイトを版 ' + id + ' に切り替えました。');
     return;
   }
-  throw new Error('validate、build、import-original、build-original、build-design、publish のいずれかを指定してください。');
+  throw new Error('validate、build、import-original、build-original、build-design、build-pages、publish のいずれかを指定してください。');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

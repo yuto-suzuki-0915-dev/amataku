@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { defaultReleaseRoot, getActiveRelease, publicFiles, readRelease } from './release.mjs';
+import { defaultReleaseRoot, getActiveRelease, readRelease } from './release.mjs';
 
 const previewHeaders = {
   'Cache-Control': 'private, no-store',
@@ -10,11 +10,11 @@ const previewHeaders = {
   'Content-Security-Policy': "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
 };
 
-function previewConfig() {
-  const pages = publicFiles.filter(resource => resource.page).map(({ page, file }) => ({
-    src: page.path === '/' ? '^/$' : '^' + page.path.slice(0, -1) + '/?$',
-    dest: '/' + file,
-  }));
+function previewConfig(files) {
+  const pages = files.filter(([file]) => file.endsWith('index.html')).map(([file]) => {
+    const prefix = file.slice(0, -'index.html'.length);
+    return { src: prefix ? '^/' + prefix.slice(0, -1) + '/?$' : '^/$', dest: '/' + file };
+  });
   return {
     version: 3,
     routes: [
@@ -41,7 +41,7 @@ export async function prepareVercelPreview(root, releaseId) {
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, contents, { flag: 'wx' });
   }
-  await writeFile(path.join(output, 'config.json'), JSON.stringify(previewConfig(), null, 2) + '\n', { flag: 'wx' });
+  await writeFile(path.join(output, 'config.json'), JSON.stringify(previewConfig(files), null, 2) + '\n', { flag: 'wx' });
   return { id, project, fileCount: files.length };
 }
 

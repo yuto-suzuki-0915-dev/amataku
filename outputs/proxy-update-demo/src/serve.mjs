@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { defaultReleaseRoot, getActiveRelease, publicFiles, releaseFile } from './release.mjs';
 import { originalAssetType } from './original.mjs';
+import { nestedPageResource } from './inner-routes.mjs';
 
 const routes = new Map();
 for (const resource of publicFiles) {
@@ -43,7 +44,8 @@ export function createServer({ root = defaultReleaseRoot, mode = 'published' } =
     }
     const asset = pathname.slice(1);
     const assetType = originalAssetType(asset);
-    const resource = routes.get(pathname) ?? (assetType ? { file: asset, contentType: assetType } : undefined);
+    const resource = routes.get(pathname) ?? nestedPageResource(pathname) ??
+      (assetType ? { file: asset, contentType: assetType } : undefined);
     if (!resource) {
       reply(res, 404, 'ページが見つかりません。');
       return;
@@ -62,7 +64,7 @@ export function createServer({ root = defaultReleaseRoot, mode = 'published' } =
       res.end(req.method === 'HEAD' ? undefined : body);
     } catch (error) {
       if ((assetType || resource.optional) && error.code === 'ENOENT') {
-        reply(res, 404, 'この版には指定された素材がありません。');
+        reply(res, 404, 'この版には指定されたページまたは素材がありません。');
         return;
       }
       const message = mode === 'preview'

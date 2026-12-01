@@ -1,0 +1,138 @@
+.inner-page { min-width: 0; }
+.inner-heading { background: var(--green-deep); color: var(--paper); padding-block: 23px 32px; }
+.inner-heading h1 { font-size: clamp(28px, 3vw, 43px); letter-spacing: .02em; }
+.inner-heading .inner-meta { color: var(--green-accent); font-weight: 700; margin-block: 0 7px; }
+.inner-breadcrumb { margin-bottom: 13px; font-size: var(--meta-size); color: var(--on-green-muted); }
+.inner-breadcrumb ol { display: flex; flex-wrap: wrap; gap: 3px 8px; margin: 0; padding: 0; list-style: none; }
+.inner-breadcrumb li + li::before { content: "›"; margin-inline-end: 8px; }
+.inner-breadcrumb a { color: var(--paper); }
+.inner-heading :focus-visible { outline-color: var(--green-accent); }
+.inner-content { padding-block: 28px 44px; }
+.inner-content p, .inner-content a { overflow-wrap: anywhere; }
+.inner-content [id] { scroll-margin-top: 20px; }
+.inner-meta { font-size: var(--meta-size); color: var(--muted); }
+.inner-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-bottom: 9px; }
+.inner-document-line { flex: none; max-width: 100%; }
+.inner-pdf { display: inline-flex; align-items: center; gap: 7px; min-height: var(--hit-area); font-weight: 700; }
+.inner-pdf-type { padding: 1px 5px; border: 1px solid var(--green-action); color: var(--green-deep); font-size: 11px; line-height: 1.45; }
+.inner-tabs { margin-block: 0 24px; }
+.inner-tabs ul { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+.inner-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-area);
+  padding: 5px 13px;
+  border: 1px solid var(--line);
+  color: var(--green-deep);
+  font-size: var(--meta-size);
+  font-weight: 700;
+}
+.inner-tabs a:hover { background: var(--green-wash); }
+.inner-tabs a[aria-current="page"] { background: var(--green-deep); border-color: var(--green-deep); color: var(--paper); text-decoration: none; }
+.inner-schedule, .inner-data-table { width: 100%; border-collapse: collapse; font-size: var(--meta-size); line-height: 1.55; }
+.inner-schedule { margin-top: 12px; }
+.inner-schedule th, .inner-schedule td, .inner-data-table th, .inner-data-table td {
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  padding: 11px 10px;
+}
+.inner-schedule th, .inner-data-table th { background: var(--green-wash); color: var(--green-deep); }
+.inner-schedule td:first-child { min-width: 100px; }
+.inner-schedule td:nth-child(3) { width: 28%; }
+.inner-schedule td:nth-child(2), .inner-schedule th:nth-child(2) { min-width: 43px; }
+.inner-schedule td { overflow-wrap: anywhere; }
+.inner-gender-symbol { width: auto; max-height: 14px; }
+.next-event td { background: #f3f7e8; }
+.next-event time { font-weight: 700; }
+.next-event-label {
+  display: table;
+  margin-top: 5px;
+  padding: 0 6px;
+  background: var(--green-deep);
+  color: var(--paper);
+  font-size: 11px;
+  font-weight: 700;
+}
+.inner-schedule tr:target td { background: var(--green-wash); border-block-color: var(--green-action); }
+.schedule-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 2px; font-size: 13px; }
+.schedule-links .inner-pdf, .schedule-links > a { min-height: 30px; display: inline-flex; align-items: center; }
+.inner-notes { margin-top: 14px; color: var(--muted); font-size: var(--meta-size); }
+.inner-photos { margin-top: 20px; border-top: 1px solid var(--line); }
+.inner-photos summary { padding-block: 9px; min-height: var(--hit-area); color: var(--green-action); font-weight: 700; }
+.inner-photos ul { padding: 0; list-style: none; display: grid; gap: var(--card-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.inner-photos img { max-height: 240px; object-fit: contain; }
+
+.result-feature { margin-bottom: 29px; padding: 17px 21px; background: var(--green-wash); border-left: 4px solid var(--green-action); }
+.result-feature h2 { margin-bottom: 6px; font-size: clamp(21px, 2.4vw, 28px); }
+.result-feature time, .inner-list time { display: block; color: var(--muted); font-size: var(--meta-size); font-weight: 700; }
+.inner-list-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--hit-area); color: var(--green-deep); }
+.inner-list-link small { display: block; font-size: 13px; color: var(--muted); }
+.inner-list, .inner-history, .inner-reference-list { padding: 0; list-style: none; }
+.inner-list { border-top: 1px solid var(--line); }
+.inner-list li { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: start; gap: 10px 18px; padding: 11px 5px; border-bottom: 1px solid var(--line); }
+.inner-list-link span { min-width: 0; }
+.inner-list time { padding-top: 4px; }
+.result-availability { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; font-size: var(--meta-size); color: var(--muted); margin-top: 2px; }
+.result-availability span { background: var(--green-wash); color: var(--green-deep); padding-inline: 6px; }
+#archive h2 { margin-bottom: 9px; }
+.inner-actions { display: flex; flex-wrap: wrap; gap: 5px 20px; margin-bottom: 13px; font-weight: 700; }
+.inner-actions a { display: flex; align-items: center; min-height: var(--hit-area); }
+.inner-result-section { margin-top: 24px; }
+.inner-result-section h2, .inner-reading h2 { margin-bottom: 10px; }
+.inner-result-section:target h2 { color: var(--green-action); }
+.inner-table-scroll { overflow: auto; max-width: 100%; }
+.inner-data-table { min-width: 540px; }
+.officer-table { min-width: 400px; }
+.result-player { display: inline-block; margin-inline-end: 10px; }
+.table-hint, .inner-source { margin: 5px 0; color: var(--muted); font-size: var(--meta-size); }
+.inner-reading + .inner-reading { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.inner-reading p + p { margin-top: 8px; }
+.inner-reading p { max-width: 76ch; }
+.inner-scope { border-left: 3px solid var(--green-action); padding: 8px 12px; background: var(--green-wash); margin-bottom: 16px; }
+.inner-contact-images { display: flex; gap: 8px 14px; flex-wrap: wrap; margin-top: 11px; }
+.inner-contact-images a { display: block; max-width: 100%; border: 1px solid var(--line); padding: 6px; }
+.inner-signature { text-align: right; }
+.inner-history li, .inner-reference-list li { padding-block: 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.inner-reference-list li:target { background: var(--green-wash); }
+.inner-reference-list .reference-address { font-size: var(--meta-size); color: var(--muted); }
+.inner-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 25px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 880px) {
+  .inner-schedule th, .inner-schedule td { padding: 8px 6px; }
+}
+
+@media (max-width: 680px) {
+  .inner-heading { padding-block: 15px 21px; }
+  .inner-content { padding-block: 21px 34px; }
+  .inner-tabs { margin-bottom: 17px; }
+  .inner-tabs a { padding-inline: 8px; }
+  .inner-schedule, .inner-schedule tbody { display: block; }
+  .inner-schedule thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .inner-schedule tr {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 3px 11px;
+    padding: 10px 7px;
+    border-top: 1px solid var(--line);
+  }
+  .inner-schedule td, .inner-schedule td:nth-child(2), .inner-schedule td:nth-child(3) {
+    min-width: 0;
+    width: auto;
+    border: 0;
+    padding: 2px 0;
+  }
+  .inner-schedule td:nth-child(3), .inner-schedule td:last-child { grid-column: 1 / -1; }
+  .inner-schedule td:nth-child(3) { font-size: 16px; }
+  .inner-schedule td:nth-child(n+4)::before { content: attr(data-label) " "; color: var(--muted); }
+  .inner-gender-symbol { display: inline-block; vertical-align: middle; }
+  .inner-schedule .next-event, .inner-schedule .next-event td { background: #f3f7e8; }
+  .inner-schedule tr:target, .inner-schedule tr:target td { background: var(--green-wash); }
+  .next-event-label { display: inline-block; margin: 0 0 0 6px; }
+  .inner-list li { grid-template-columns: minmax(0,1fr); gap: 1px; }
+  .inner-list time { padding-top: 0; }
+  .inner-list-link { min-height: var(--hit-area); }
+  .inner-columns { grid-template-columns: minmax(0,1fr); }
+  .inner-table-scroll { padding: 2px; }
+}
